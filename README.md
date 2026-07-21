@@ -1,70 +1,98 @@
-# Getting Started with Create React App
+# Projeto de E-commerce - CP2
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Este é um projeto de E-commerce que contém tanto o **Front-end** (React) quanto o **Back-end** (Node.js + Express + SQLite).
 
-## Available Scripts
+## 🚀 Como Rodar o Projeto
 
-In the project directory, you can run:
+Para que o projeto funcione por completo localmente, você precisará rodar o Front-end e o Back-end simultaneamente em terminais separados.
 
-### `npm start`
+### 1. Instalando as dependências
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+No terminal, na raiz do projeto, instale todas as dependências:
+```bash
+npm install
+```
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+### 2. Rodando o Back-end (Servidor e Banco de Dados)
 
-### `npm test`
+Abra um terminal e execute o seguinte comando:
+```bash
+npm run start-server
+```
+O servidor back-end irá iniciar na porta **3001** (`http://localhost:3001`).
+O banco de dados SQLite (`ecommerce.db`) será criado automaticamente na pasta `server/` ao rodar a aplicação pela primeira vez, junto com as tabelas de `users` e `cart_items`.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### 3. Rodando o Front-end (React)
 
-### `npm run build`
+Abra um **novo terminal** na raiz do projeto e execute:
+```bash
+npm start
+```
+A aplicação React irá rodar na porta **3000**. Você pode acessá-la abrindo [http://localhost:3000](http://localhost:3000) no seu navegador.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+---
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## 📚 Documentação da API (Back-end)
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+O back-end roda por padrão em `http://localhost:3001`.
 
-### `npm run eject`
+### Rotas Públicas
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+#### `POST /users`
+Cria um novo usuário. A senha é criptografada com `bcrypt`.
+- **Body (JSON)**:
+  ```json
+  {
+    "nome": "João Silva",
+    "email": "joao@email.com",
+    "senha": "senha_segura_123"
+  }
+  ```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+#### `POST /login`
+Faz o login e retorna um token de autenticação JWT válido por 1 hora.
+- **Body (JSON)**:
+  ```json
+  {
+    "email": "joao@email.com",
+    "senha": "senha_segura_123"
+  }
+  ```
+- **Retorno (JSON)**:
+  ```json
+  {
+    "message": "Login bem-sucedido!",
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI..."
+  }
+  ```
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+### Rotas Privadas (Carrinho)
+> **Atenção:** Todas as rotas abaixo requerem o cabeçalho de autorização com o token JWT retornado no `/login`.
+> Exemplo de Header: `Authorization: Bearer <seu_token>`
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+#### `GET /cart`
+Retorna todos os itens do carrinho do usuário logado.
 
-## Learn More
+#### `POST /cart`
+Adiciona um jogo ao carrinho ou atualiza a quantidade se ele já existir.
+- **Body (JSON)**:
+  ```json
+  {
+    "game_id": 10,
+    "quantidade": 2
+  }
+  ```
+*(Nota: `quantidade` é opcional, o padrão é 1)*
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+#### `DELETE /cart/:id`
+Remove um item específico do carrinho (o `:id` na URL é o ID da linha do item no carrinho `cart_items.id`, e não o `game_id`). O usuário só consegue remover itens do seu próprio carrinho.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+---
 
-### Code Splitting
+## 🛠 Tecnologias Utilizadas
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- **Front-end**: React
+- **Back-end**: Node.js, Express
+- **Banco de Dados**: SQLite (`better-sqlite3`)
+- **Segurança**: JWT (`jsonwebtoken`) para autenticação e `bcrypt` para hash de senhas.
+- **Variáveis de Ambiente**: `dotenv`

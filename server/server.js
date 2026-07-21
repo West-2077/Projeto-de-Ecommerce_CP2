@@ -71,16 +71,13 @@ const authMiddleware = (req, res, next) => {
   const token = authHeader.split(' ')[1];
   try {
     const decoded = jwt.verify(token, JWT_SECRET);
-    req.user = decoded; // Adiciona os dados do usuário logado na requisição (ex: req.user.userId)
+    req.user = decoded;
     next();
   } catch (error) {
     return res.status(401).json({ error: 'Token inválido ou expirado.' });
   }
 };
 
-// =======================
-// Rotas de Carrinho (Protegidas)
-// =======================
 
 // Buscar Carrinho do usuário logado (GET /cart)
 app.get('/cart', authMiddleware, (req, res) => {
@@ -96,7 +93,7 @@ app.get('/cart', authMiddleware, (req, res) => {
 // Adicionar item ao Carrinho (POST /cart)
 app.post('/cart', authMiddleware, (req, res) => {
   const { game_id, quantidade } = req.body;
-  
+
   if (!game_id) {
     return res.status(400).json({ error: 'game_id é obrigatório.' });
   }
